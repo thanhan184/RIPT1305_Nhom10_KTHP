@@ -1,0 +1,17 @@
+{
+  "name": "integration-api",
+  "version": "1.0.0",
+  "description": "Integration API - điều phối và tổng hợp dữ liệu từ Academic API và Finance API",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch index.js",
+    "mock-finance": "node dev/mock-finance.js"
+  },
+  "dependencies": {
+    "axios": "^1.7.7",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2"
+  }
+}
