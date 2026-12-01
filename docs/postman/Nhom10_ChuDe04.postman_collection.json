@@ -1,0 +1,1046 @@
+{
+  "info": {
+    "name": "Nhom10 - Chu de 04 - REST API & Portal",
+    "description": "Bộ kiểm thử Academic API, Finance API, Integration API. Thư mục 1-4 chạy tự động bằng Collection Runner khi cả 3 service đang chạy. Thư mục 5 (ca lỗi) chạy từng request một, sau khi làm bước chuẩn bị ghi trong mô tả của request.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Health check",
+      "item": [
+        {
+          "name": "Academic /health",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Mã trạng thái 200', () => pm.response.to.have.status(200));",
+                  "pm.test('status UP', () => pm.expect(pm.response.json().status).to.eql('UP'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{academic}}/health",
+              "host": [
+                "{{academic}}"
+              ],
+              "path": [
+                "health"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Finance /health",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Mã trạng thái 200', () => pm.response.to.have.status(200));",
+                  "pm.test('status UP', () => pm.expect(pm.response.json().status).to.eql('UP'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{finance}}/health",
+              "host": [
+                "{{finance}}"
+              ],
+              "path": [
+                "health"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Integration /health",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Mã trạng thái 200', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('Academic UP', () => pm.expect(b.dependencies.academicApi).to.eql('UP'));",
+                  "pm.test('Finance UP', () => pm.expect(b.dependencies.financeApi).to.eql('UP'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{integration}}/health",
+              "host": [
+                "{{integration}}"
+              ],
+              "path": [
+                "health"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Academic API",
+      "item": [
+        {
+          "name": "TC-A01 SV001 thành công",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Mã trạng thái 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Thời gian phản hồi < 3000ms', () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+                  "const b = pm.response.json();",
+                  "pm.test('Đúng studentId', () => pm.expect(b.studentId).to.eql('SV001'));",
+                  "pm.test('Có đủ trường', () => pm.expect(b).to.have.all.keys('studentId','fullName','email','className','major','status'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{academic}}/api/students/SV001",
+              "host": [
+                "{{academic}}"
+              ],
+              "path": [
+                "api",
+                "students",
+                "SV001"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-A02 sv001 chữ thường vẫn hợp lệ",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Mã trạng thái 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Chuẩn hóa thành SV001', () => pm.expect(pm.response.json().studentId).to.eql('SV001'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{academic}}/api/students/sv001",
+              "host": [
+                "{{academic}}"
+              ],
+              "path": [
+                "api",
+                "students",
+                "sv001"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-A03 SV999 không tồn tại",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Mã trạng thái 404', () => pm.response.to.have.status(404));",
+                  "pm.test('error = STUDENT_NOT_FOUND', () => pm.expect(pm.response.json().error).to.eql('STUDENT_NOT_FOUND'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{academic}}/api/students/SV999",
+              "host": [
+                "{{academic}}"
+              ],
+              "path": [
+                "api",
+                "students",
+                "SV999"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-A04 ABC sai định dạng",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Mã trạng thái 400', () => pm.response.to.have.status(400));",
+                  "pm.test('error = INVALID_STUDENT_ID', () => pm.expect(pm.response.json().error).to.eql('INVALID_STUDENT_ID'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{academic}}/api/students/ABC",
+              "host": [
+                "{{academic}}"
+              ],
+              "path": [
+                "api",
+                "students",
+                "ABC"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Finance API",
+      "item": [
+        {
+          "name": "TC-F01 SV001 có học phí (1 UNPAID, 1 PAID)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Mã trạng thái 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Thời gian phản hồi < 3000ms', () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+                  "const b = pm.response.json();",
+                  "pm.test('Có 2 khoản phí', () => pm.expect(b.fees.length).to.eql(2));",
+                  "pm.test('totalDue chỉ tính khoản chưa PAID = 12.500.000', () => pm.expect(b.totalDue).to.eql(12500000));",
+                  "pm.test('amount là số, không phải chuỗi', () => pm.expect(b.fees[0].amount).to.be.a('number'));",
+                  "pm.test('dueDate dạng YYYY-MM-DD', () => pm.expect(b.fees[0].dueDate).to.match(/^\\d{4}-\\d{2}-\\d{2}$/));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{finance}}/api/fees/SV001",
+              "host": [
+                "{{finance}}"
+              ],
+              "path": [
+                "api",
+                "fees",
+                "SV001"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-F02 SV006 nhiều khoản UNPAID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Mã trạng thái 200', () => pm.response.to.have.status(200));",
+                  "pm.test('totalDue = 13.300.000', () => pm.expect(pm.response.json().totalDue).to.eql(13300000));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{finance}}/api/fees/SV006",
+              "host": [
+                "{{finance}}"
+              ],
+              "path": [
+                "api",
+                "fees",
+                "SV006"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-F03 SV005 khoản OVERDUE vẫn tính vào totalDue",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Mã trạng thái 200', () => pm.response.to.have.status(200));",
+                  "pm.test('totalDue = 11.800.000', () => pm.expect(pm.response.json().totalDue).to.eql(11800000));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{finance}}/api/fees/SV005",
+              "host": [
+                "{{finance}}"
+              ],
+              "path": [
+                "api",
+                "fees",
+                "SV005"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-F04 SV002 đã đóng đủ",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Mã trạng thái 200', () => pm.response.to.have.status(200));",
+                  "pm.test('totalDue = 0', () => pm.expect(pm.response.json().totalDue).to.eql(0));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{finance}}/api/fees/SV002",
+              "host": [
+                "{{finance}}"
+              ],
+              "path": [
+                "api",
+                "fees",
+                "SV002"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-F05 SV010 chưa có học phí",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Mã trạng thái 200', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('fees rỗng', () => pm.expect(b.fees).to.eql([]));",
+                  "pm.test('totalDue = 0', () => pm.expect(b.totalDue).to.eql(0));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{finance}}/api/fees/SV010",
+              "host": [
+                "{{finance}}"
+              ],
+              "path": [
+                "api",
+                "fees",
+                "SV010"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-F06 ABC sai định dạng",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Mã trạng thái 400', () => pm.response.to.have.status(400));",
+                  "pm.test('error = INVALID_STUDENT_ID', () => pm.expect(pm.response.json().error).to.eql('INVALID_STUDENT_ID'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{finance}}/api/fees/ABC",
+              "host": [
+                "{{finance}}"
+              ],
+              "path": [
+                "api",
+                "fees",
+                "ABC"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-F07 Chuỗi SQL injection bị chặn",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Mã trạng thái 400', () => pm.response.to.have.status(400));",
+                  "pm.test('error = INVALID_STUDENT_ID', () => pm.expect(pm.response.json().error).to.eql('INVALID_STUDENT_ID'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{finance}}/api/fees/SV001'%20OR%20'1'%3D'1",
+              "host": [
+                "{{finance}}"
+              ],
+              "path": [
+                "api",
+                "fees",
+                "SV001'%20OR%20'1'%3D'1"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Integration API - ca thông thường",
+      "item": [
+        {
+          "name": "TC-I01 SV001 đầy đủ",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Mã trạng thái 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Thời gian phản hồi < 3000ms', () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+                  "const b = pm.response.json();",
+                  "pm.test('partial = false', () => pm.expect(b.partial).to.eql(false));",
+                  "pm.test('Có student và fees', () => { pm.expect(b.student.studentId).to.eql('SV001'); pm.expect(b.fees).to.be.an('array').that.is.not.empty; });",
+                  "pm.test('totalDue = 12.500.000', () => pm.expect(b.totalDue).to.eql(12500000));",
+                  "pm.test('warnings rỗng', () => pm.expect(b.warnings).to.eql([]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{integration}}/api/portal/students/SV001",
+              "host": [
+                "{{integration}}"
+              ],
+              "path": [
+                "api",
+                "portal",
+                "students",
+                "SV001"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-I02 SV010 chưa có học phí",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Mã trạng thái 200', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('partial = false', () => pm.expect(b.partial).to.eql(false));",
+                  "pm.test('fees rỗng, totalDue = 0', () => { pm.expect(b.fees).to.eql([]); pm.expect(b.totalDue).to.eql(0); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{integration}}/api/portal/students/SV010",
+              "host": [
+                "{{integration}}"
+              ],
+              "path": [
+                "api",
+                "portal",
+                "students",
+                "SV010"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-I03 SV009 sinh viên bị đình chỉ, có OVERDUE",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Mã trạng thái 200', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('status SUSPENDED', () => pm.expect(b.student.status).to.eql('SUSPENDED'));",
+                  "pm.test('totalDue = 12.500.000', () => pm.expect(b.totalDue).to.eql(12500000));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{integration}}/api/portal/students/SV009",
+              "host": [
+                "{{integration}}"
+              ],
+              "path": [
+                "api",
+                "portal",
+                "students",
+                "SV009"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-I04 sv001 chữ thường",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Mã trạng thái 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Chuẩn hóa SV001', () => pm.expect(pm.response.json().student.studentId).to.eql('SV001'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{integration}}/api/portal/students/sv001",
+              "host": [
+                "{{integration}}"
+              ],
+              "path": [
+                "api",
+                "portal",
+                "students",
+                "sv001"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-I05 SV999 không tồn tại",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Mã trạng thái 404', () => pm.response.to.have.status(404));",
+                  "pm.test('error = STUDENT_NOT_FOUND', () => pm.expect(pm.response.json().error).to.eql('STUDENT_NOT_FOUND'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{integration}}/api/portal/students/SV999",
+              "host": [
+                "{{integration}}"
+              ],
+              "path": [
+                "api",
+                "portal",
+                "students",
+                "SV999"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-I06 ABC sai định dạng",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Mã trạng thái 400', () => pm.response.to.have.status(400));",
+                  "pm.test('error = INVALID_STUDENT_ID', () => pm.expect(pm.response.json().error).to.eql('INVALID_STUDENT_ID'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{integration}}/api/portal/students/ABC",
+              "host": [
+                "{{integration}}"
+              ],
+              "path": [
+                "api",
+                "portal",
+                "students",
+                "ABC"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-I07 SV1234 quá dài",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Mã trạng thái 400', () => pm.response.to.have.status(400));",
+                  "pm.test('error = INVALID_STUDENT_ID', () => pm.expect(pm.response.json().error).to.eql('INVALID_STUDENT_ID'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{integration}}/api/portal/students/SV1234",
+              "host": [
+                "{{integration}}"
+              ],
+              "path": [
+                "api",
+                "portal",
+                "students",
+                "SV1234"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-I08 Mã chỉ có khoảng trắng",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Mã trạng thái 400', () => pm.response.to.have.status(400));",
+                  "pm.test('error = INVALID_STUDENT_ID', () => pm.expect(pm.response.json().error).to.eql('INVALID_STUDENT_ID'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{integration}}/api/portal/students/%20",
+              "host": [
+                "{{integration}}"
+              ],
+              "path": [
+                "api",
+                "portal",
+                "students",
+                "%20"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-I09 Chuỗi SQL injection bị chặn",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Mã trạng thái 400', () => pm.response.to.have.status(400));",
+                  "pm.test('error = INVALID_STUDENT_ID', () => pm.expect(pm.response.json().error).to.eql('INVALID_STUDENT_ID'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{integration}}/api/portal/students/SV001'%20OR%20'1'%3D'1",
+              "host": [
+                "{{integration}}"
+              ],
+              "path": [
+                "api",
+                "portal",
+                "students",
+                "SV001'%20OR%20'1'%3D'1"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-I10 Endpoint không tồn tại",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Mã trạng thái 404', () => pm.response.to.have.status(404));",
+                  "pm.test('error = ROUTE_NOT_FOUND', () => pm.expect(pm.response.json().error).to.eql('ROUTE_NOT_FOUND'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{integration}}/api/portal/abc",
+              "host": [
+                "{{integration}}"
+              ],
+              "path": [
+                "api",
+                "portal",
+                "abc"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Integration API - ca lỗi (chạy thủ công)",
+      "item": [
+        {
+          "name": "TC-E01 Tắt Finance API → kết quả một phần",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Mã trạng thái 200', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('partial = true', () => pm.expect(b.partial).to.eql(true));",
+                  "pm.test('Vẫn có thông tin sinh viên', () => pm.expect(b.student.studentId).to.eql('SV001'));",
+                  "pm.test('fees = null', () => pm.expect(b.fees).to.eql(null));",
+                  "pm.test('warnings có FINANCE_UNAVAILABLE', () => pm.expect(b.warnings).to.include('FINANCE_UNAVAILABLE'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "TRƯỚC KHI CHẠY: tắt Finance API (Ctrl+C ở terminal finance-api). Academic và Integration vẫn chạy.",
+            "url": {
+              "raw": "{{integration}}/api/portal/students/SV001",
+              "host": [
+                "{{integration}}"
+              ],
+              "path": [
+                "api",
+                "portal",
+                "students",
+                "SV001"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-E02 Finance chậm → FINANCE_TIMEOUT",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Mã trạng thái 200', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('partial = true', () => pm.expect(b.partial).to.eql(true));",
+                  "pm.test('warnings có FINANCE_TIMEOUT', () => pm.expect(b.warnings).to.include('FINANCE_TIMEOUT'));",
+                  "pm.test('Phản hồi sau khoảng timeout (~3s), không treo', () => pm.expect(pm.response.responseTime).to.be.below(5000));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "TRƯỚC KHI CHẠY: trong finance-api/.env đặt SIMULATE_DELAY_MS=5000 rồi khởi động lại Finance API. Xong nhớ trả về 0.",
+            "url": {
+              "raw": "{{integration}}/api/portal/students/SV001",
+              "host": [
+                "{{integration}}"
+              ],
+              "path": [
+                "api",
+                "portal",
+                "students",
+                "SV001"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-E03 Finance mất CSDL → FINANCE_UNAVAILABLE",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Mã trạng thái 200', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('partial = true', () => pm.expect(b.partial).to.eql(true));",
+                  "pm.test('warnings có FINANCE_UNAVAILABLE', () => pm.expect(b.warnings).to.include('FINANCE_UNAVAILABLE'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "TRƯỚC KHI CHẠY: Finance API vẫn chạy nhưng sửa DB_NAME trong finance-api/.env thành tên sai (vd finance_db_x) rồi khởi động lại -> Finance trả 500.",
+            "url": {
+              "raw": "{{integration}}/api/portal/students/SV001",
+              "host": [
+                "{{integration}}"
+              ],
+              "path": [
+                "api",
+                "portal",
+                "students",
+                "SV001"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-E04 Tắt Academic API → 502",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Mã trạng thái 502', () => pm.response.to.have.status(502));",
+                  "pm.test('error = ACADEMIC_UNAVAILABLE', () => pm.expect(pm.response.json().error).to.eql('ACADEMIC_UNAVAILABLE'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "TRƯỚC KHI CHẠY: tắt Academic API, Finance vẫn chạy.",
+            "url": {
+              "raw": "{{integration}}/api/portal/students/SV001",
+              "host": [
+                "{{integration}}"
+              ],
+              "path": [
+                "api",
+                "portal",
+                "students",
+                "SV001"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-E05 Academic quá thời gian → 504",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Mã trạng thái 504', () => pm.response.to.have.status(504));",
+                  "pm.test('error = ACADEMIC_TIMEOUT', () => pm.expect(pm.response.json().error).to.eql('ACADEMIC_TIMEOUT'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "TRƯỚC KHI CHẠY: trong integration-api/.env đặt REQUEST_TIMEOUT_MS=1 rồi khởi động lại Integration API (cả hai API phía sau đều 'quá chậm' so với 1ms, Academic được ưu tiên báo lỗi). Xong trả về 3000.",
+            "url": {
+              "raw": "{{integration}}/api/portal/students/SV001",
+              "host": [
+                "{{integration}}"
+              ],
+              "path": [
+                "api",
+                "portal",
+                "students",
+                "SV001"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-E06 Tắt cả hai API → 502",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Mã trạng thái 502', () => pm.response.to.have.status(502));",
+                  "pm.test('error = ACADEMIC_UNAVAILABLE', () => pm.expect(pm.response.json().error).to.eql('ACADEMIC_UNAVAILABLE'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "TRƯỚC KHI CHẠY: tắt cả Academic và Finance.",
+            "url": {
+              "raw": "{{integration}}/api/portal/students/SV001",
+              "host": [
+                "{{integration}}"
+              ],
+              "path": [
+                "api",
+                "portal",
+                "students",
+                "SV001"
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-E07 /health khi Finance tắt",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Mã trạng thái 200', () => pm.response.to.have.status(200));",
+                  "pm.test('financeApi = DOWN', () => pm.expect(pm.response.json().dependencies.financeApi).to.eql('DOWN'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "TRƯỚC KHI CHẠY: tắt Finance API.",
+            "url": {
+              "raw": "{{integration}}/health",
+              "host": [
+                "{{integration}}"
+              ],
+              "path": [
+                "health"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "academic",
+      "value": "http://localhost:3001"
+    },
+    {
+      "key": "finance",
+      "value": "http://localhost:3002"
+    },
+    {
+      "key": "integration",
+      "value": "http://localhost:3000"
+    }
+  ]
+}
