@@ -5,7 +5,6 @@ const mysql = require('mysql2/promise');
 
 const PORT = process.env.PORT || 3002;
 const STUDENT_ID_REGEX = /^SV\d{3}$/;
-// Chỉ dùng cho kiểm thử ca FINANCE_TIMEOUT (xem .env.example)
 const SIMULATE_DELAY_MS = Number(process.env.SIMULATE_DELAY_MS) || 0;
 
 const pool = mysql.createPool({
@@ -16,23 +15,20 @@ const pool = mysql.createPool({
   database: process.env.DB_NAME || 'finance_db',
   waitForConnections: true,
   connectionLimit: 10,
-  // DECIMAL mặc định bị mysql2 trả về dạng chuỗi -> ép thành số
   decimalNumbers: true,
 });
 
-// Chuyển một dòng CSDL (snake_case) sang JSON theo API contract (camelCase)
 function mapFeeRow(r) {
   return {
     feeId: r.fee_id,
     semester: r.semester,
     description: r.description,
     amount: Number(r.amount),
-    dueDate: r.due_date, // đã định dạng YYYY-MM-DD trong câu SQL
+    dueDate: r.due_date,
     status: r.status,
   };
 }
 
-// totalDue = tổng amount của các khoản chưa PAID (UNPAID + OVERDUE)
 function calcTotalDue(fees) {
   return fees.filter((f) => f.status !== 'PAID').reduce((sum, f) => sum + f.amount, 0);
 }
@@ -40,10 +36,6 @@ function calcTotalDue(fees) {
 const app = express();
 app.use(cors());
 app.use(express.json());
-
-// Log mỗi request (dùng làm bằng chứng kiểm thử).
-// Dùng sự kiện 'close' thay vì 'finish': 'finish' chỉ xảy ra khi gửi được phản hồi,
-// nên request bị phía gọi ngắt giữa chừng (ca timeout) sẽ không có log.
 app.use((req, res, next) => {
   const start = Date.now();
   res.on('close', () => {
@@ -81,8 +73,6 @@ app.get('/api/fees/:studentId', async (req, res) => {
   }
 
   try {
-    // Prepared statement (?) để tránh SQL injection.
-    // DATE_FORMAT để tránh lệch múi giờ khi mysql2 chuyển DATE thành đối tượng Date.
     const [rows] = await pool.execute(
       `SELECT fee_id, semester, description, amount,
               DATE_FORMAT(due_date, '%Y-%m-%d') AS due_date, status
@@ -92,8 +82,6 @@ app.get('/api/fees/:studentId', async (req, res) => {
       [id]
     );
 
-    // Finance không biết sinh viên có tồn tại hay không (không truy cập Academic DB),
-    // nên không có bản ghi -> 200 với fees rỗng, totalDue = 0 (đúng API contract).
     const fees = rows.map(mapFeeRow);
     res.json({ studentId: id, fees, totalDue: calcTotalDue(fees) });
   } catch (err) {
