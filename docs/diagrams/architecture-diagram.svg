@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 540" width="1100" height="540" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e3a8a"/>
+    </marker>
+    <marker id="arrow-dashed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <rect width="1100" height="540" fill="#f8fafc"/>
+  <text x="550" y="38" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">SƠ ĐỒ KIẾN TRÚC HỆ THỐNG – CHỦ ĐỀ 04 (CÁCH 2: INTEGRATION API)</text>
+  <text x="550" y="60" text-anchor="middle" font-size="13" fill="#475569">Tích hợp ứng dụng thông qua REST API và cổng thông tin Portal (Nhóm 10)</text>
+
+  <!-- User -->
+  <g filter="url(#shadow)">
+    <rect x="35" y="210" width="150" height="96" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+    <circle cx="110" cy="238" r="14" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+    <text x="110" y="243" text-anchor="middle" font-size="12" font-weight="700" fill="#1e40af">SV</text>
+    <text x="110" y="274" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Người dùng</text>
+    <text x="110" y="292" text-anchor="middle" font-size="12" fill="#475569">Trình duyệt Web</text>
+  </g>
+
+  <!-- Portal -->
+  <g filter="url(#shadow)">
+    <rect x="245" y="185" width="210" height="146" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+    <rect x="245" y="185" width="210" height="32" rx="10" fill="#1d4ed8"/>
+    <text x="350" y="206" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">Portal (Frontend)</text>
+    <text x="350" y="238" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">React + Vite · Port 5173</text>
+    <text x="262" y="264" font-size="12" fill="#334155">• Kiểm tra đầu vào (^SV\d{3}$)</text>
+    <text x="262" y="284" font-size="12" fill="#334155">• Hiển thị hồ sơ &amp; học phí</text>
+    <text x="262" y="304" font-size="12" fill="#334155">• Cảnh báo partial / lỗi HTTP</text>
+  </g>
+
+  <!-- Integration API -->
+  <g filter="url(#shadow)">
+    <rect x="520" y="180" width="230" height="156" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+    <rect x="520" y="180" width="230" height="32" rx="10" fill="#15803d"/>
+    <text x="635" y="201" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">Integration API (Gateway)</text>
+    <text x="635" y="233" text-anchor="middle" font-size="13" font-weight="700" fill="#14532d">Node.js + Express · Port 3000</text>
+    <text x="537" y="258" font-size="12" fill="#334155">• GET /api/portal/students/:id</text>
+    <text x="537" y="278" font-size="12" fill="#334155">• Gọi song song (Promise.allSettled)</text>
+    <text x="537" y="298" font-size="12" fill="#334155">• Timeout 3000ms mỗi service</text>
+    <text x="537" y="318" font-size="12" fill="#334155">• Trả partial: true nếu Finance lỗi</text>
+  </g>
+
+  <!-- Academic API -->
+  <g filter="url(#shadow)">
+    <rect x="820" y="95" width="235" height="115" rx="12" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+    <rect x="820" y="95" width="235" height="30" rx="10" fill="#0369a1"/>
+    <text x="937" y="115" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">Academic API · Port 3001</text>
+    <text x="836" y="146" font-size="12" fill="#334155">• Node.js + Express</text>
+    <text x="836" y="166" font-size="12" fill="#334155">• GET /api/students/:id</text>
+    <text x="836" y="186" font-size="12" fill="#334155">• GET /health</text>
+  </g>
+
+  <!-- Academic DB -->
+  <g filter="url(#shadow)">
+    <rect x="845" y="230" width="185" height="58" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+    <text x="937" y="255" text-anchor="middle" font-size="13" font-weight="700" fill="#0c4a6e">MySQL: academic_db</text>
+    <text x="937" y="274" text-anchor="middle" font-size="11.5" fill="#0369a1">Bảng students (12 SV mẫu)</text>
+  </g>
+
+  <!-- Finance API -->
+  <g filter="url(#shadow)">
+    <rect x="820" y="330" width="235" height="115" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
+    <rect x="820" y="330" width="235" height="30" rx="10" fill="#b45309"/>
+    <text x="937" y="350" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">Finance API · Port 3002</text>
+    <text x="836" y="381" font-size="12" fill="#334155">• Node.js + Express</text>
+    <text x="836" y="401" font-size="12" fill="#334155">• GET /api/fees/:studentId</text>
+    <text x="836" y="421" font-size="12" fill="#334155">• GET /health</text>
+  </g>
+
+  <!-- Finance DB -->
+  <g filter="url(#shadow)">
+    <rect x="845" y="465" width="185" height="58" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+    <text x="937" y="490" text-anchor="middle" font-size="13" font-weight="700" fill="#78350f">MySQL: finance_db</text>
+    <text x="937" y="509" text-anchor="middle" font-size="11.5" fill="#92400e">Bảng fees (khóa logic student_id)</text>
+  </g>
+
+  <!-- Arrows -->
+  <line x1="185" y1="258" x2="242" y2="258" stroke="#1e3a8a" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="213" y="248" text-anchor="middle" font-size="11" font-weight="600" fill="#1e3a8a">UI</text>
+
+  <line x1="455" y1="258" x2="517" y2="258" stroke="#1e3a8a" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="486" y="246" text-anchor="middle" font-size="11" font-weight="600" fill="#1e3a8a">REST</text>
+  <text x="486" y="274" text-anchor="middle" font-size="10.5" fill="#475569">JSON</text>
+
+  <path d="M 750 230 L 817 155" fill="none" stroke="#1e3a8a" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="772" y="180" text-anchor="middle" font-size="11" font-weight="600" fill="#0369a1" transform="rotate(-46 772 180)">HTTP GET</text>
+
+  <path d="M 750 288 L 817 385" fill="none" stroke="#1e3a8a" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="772" y="346" text-anchor="middle" font-size="11" font-weight="600" fill="#b45309" transform="rotate(52 772 346)">HTTP GET</text>
+
+  <line x1="937" y1="210" x2="937" y2="228" stroke="#0284c7" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="937" y1="445" x2="937" y2="463" stroke="#d97706" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Logical link note -->
+  <path d="M 845 262 C 790 262, 790 492, 845 492" fill="none" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5,5" marker-start="url(#arrow-dashed)" marker-end="url(#arrow-dashed)"/>
+  <rect x="640" y="388" width="160" height="44" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="720" y="407" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">Liên kết logic: student_id</text>
+  <text x="720" y="423" text-anchor="middle" font-size="10.5" fill="#64748b">(Không khóa ngoại vật lý)</text>
+</svg>
